@@ -1,0 +1,309 @@
+diff -ruN a/src/backend/tty.rs b/src/backend/tty.rs
+--- a/src/backend/tty.rs	1970-01-01 05:30:01.000000000 +0530
++++ b/src/backend/tty.rs	2026-12-28 20:17:30.886718838 +0530
+@@ -1886,6 +1886,7 @@
+             renderer: &mut renderer,
+             target: RenderTarget::Output,
+             xray: None,
++            overview: false,
+         };
+         let mut elements = niri.render_to_vec(ctx, output, true);
+ 
+diff -ruN a/src/backend/winit.rs b/src/backend/winit.rs
+--- a/src/backend/winit.rs	1970-01-01 05:30:01.000000000 +0530
++++ b/src/backend/winit.rs	2026-12-28 20:17:30.887534176 +0530
+@@ -229,6 +229,7 @@
+             renderer: self.backend.renderer(),
+             target: RenderTarget::Output,
+             xray: None,
++            overview: false,
+         };
+         let mut elements = niri.render_to_vec(ctx, output, true);
+ 
+diff -ruN a/src/input/pick_color_grab.rs b/src/input/pick_color_grab.rs
+--- a/src/input/pick_color_grab.rs	1970-01-01 05:30:01.000000000 +0530
++++ b/src/input/pick_color_grab.rs	2026-12-28 20:17:30.891084014 +0530
+@@ -54,6 +54,7 @@
+                     // This is an interactive operation so we can render without blocking out.
+                     target: RenderTarget::Output,
+                     xray: None,
++                    overview: false,
+                 };
+                 let elements = data.niri.render_to_vec(ctx, &output, false);
+ 
+diff -ruN a/src/layer/mapped.rs b/src/layer/mapped.rs
+--- a/src/layer/mapped.rs	1970-01-01 05:30:01.000000000 +0530
++++ b/src/layer/mapped.rs	2026-12-28 20:17:54.423531790 +0530
+@@ -201,7 +201,7 @@
+ 
+         let surface = self.surface.wl_surface();
+ 
+-        let should_block_out = ctx.target.should_block_out(self.rules.block_out_from);
++        let should_block_out = ctx.should_block_out(self.rules.block_out_from);
+         if should_block_out {
+             // Round to physical pixels.
+             let location = location.to_physical_precise_round(scale).to_logical(scale);
+@@ -263,7 +263,7 @@
+         xray_pos: XrayPos,
+         push: &mut dyn FnMut(LayerSurfaceRenderElement<R>),
+     ) {
+-        if ctx.target.should_block_out(self.rules.block_out_from) {
++        if ctx.should_block_out(self.rules.block_out_from) {
+             return;
+         }
+ 
+diff -ruN a/src/layout/closing_window.rs b/src/layout/closing_window.rs
+--- a/src/layout/closing_window.rs	1970-01-01 05:30:01.000000000 +0530
++++ b/src/layout/closing_window.rs	2026-12-28 20:17:54.423836484 +0530
+@@ -182,7 +182,7 @@
+         view_rect: Rectangle<f64, Logical>,
+         scale: Scale<f64>,
+     ) -> ClosingWindowRenderElement {
+-        let (buffer, offset) = if ctx.target.should_block_out(self.block_out_from) {
++        let (buffer, offset) = if ctx.should_block_out(self.block_out_from) {
+             (&self.blocked_out_buffer, self.blocked_out_buffer_offset)
+         } else if ctx.target != RenderTarget::Output && self.buffer_with_blocked_out_bg.is_some() {
+             (
+diff -ruN a/src/layout/monitor.rs b/src/layout/monitor.rs
+--- a/src/layout/monitor.rs	1970-01-01 05:30:01.000000000 +0530
++++ b/src/layout/monitor.rs	2026-12-28 20:18:00.775980493 +0530
+@@ -1720,6 +1720,9 @@
+             )
+         };
+ 
++        let overview = self.overview_progress.is_some();
++        ctx.overview = overview;
++
+         for (ws, geo) in self.workspaces_with_render_geo() {
+             // Macro instead of closure because ws and insert hint have different elem types.
+             macro_rules! push {
+diff -ruN a/src/layout/tile.rs b/src/layout/tile.rs
+--- a/src/layout/tile.rs	1970-01-01 05:30:01.000000000 +0530
++++ b/src/layout/tile.rs	2026-12-28 20:17:54.424371152 +0530
+@@ -1109,8 +1109,8 @@
+                     // Clip blocked-out resizes unconditionally because they use solid color render
+                     // elements.
+                     let clip_to_geometry =
+-                        if ctx.target.should_block_out(resize.snapshot.block_out_from)
+-                            && ctx.target.should_block_out(rules.block_out_from)
++                        if ctx.should_block_out(resize.snapshot.block_out_from)
++                            && ctx.should_block_out(rules.block_out_from)
+                         {
+                             true
+                         } else {
+@@ -1421,6 +1421,7 @@
+                 target: RenderTarget::Output,
+                 renderer,
+                 xray: xray.as_deref(),
++                overview: false,
+             },
+             Point::from((0., 0.)),
+             xray_pos,
+@@ -1472,6 +1473,7 @@
+                         target: RenderTarget::Output,
+                         renderer,
+                         xray: Some(xray),
++                        overview: false,
+                     },
+                     Point::from((0., 0.)),
+                     xray_pos,
+@@ -1492,6 +1494,7 @@
+                 target: RenderTarget::Screencast,
+                 renderer,
+                 xray: xray.as_deref(),
++                overview: false,
+             },
+             Point::from((0., 0.)),
+             xray_pos,
+diff -ruN a/src/niri.rs b/src/niri.rs
+--- a/src/niri.rs	1970-01-01 05:30:01.000000000 +0530
++++ b/src/niri.rs	2026-12-28 20:17:30.884396031 +0530
+@@ -2052,6 +2052,7 @@
+                     target: RenderTarget::Output,
+                     renderer,
+                     xray: None,
++                    overview: false,
+                 };
+ 
+                 self.niri.fill_xray_elements(ctx.r(), output);
+@@ -5271,6 +5272,7 @@
+                         renderer,
+                         target: RenderTarget::ScreenCapture,
+                         xray: None,
++                        overview: false,
+                     };
+                     let offset = screencopy.region_loc().upscale(-1);
+                     let mut elements = Vec::new();
+@@ -5349,6 +5351,7 @@
+             renderer,
+             target: RenderTarget::ScreenCapture,
+             xray: None,
++            overview: false,
+         };
+         let offset = screencopy.region_loc().upscale(-1);
+         let mut elements = Vec::new();
+@@ -5474,6 +5477,7 @@
+                     renderer,
+                     target,
+                     xray: None,
++                    overview: false,
+                 };
+                 let elements = self.render_to_vec(ctx, &output, false);
+                 let elements = elements.iter().rev();
+@@ -5556,6 +5560,7 @@
+             renderer,
+             target: RenderTarget::ScreenCapture,
+             xray: None,
++            overview: false,
+         };
+         let elements = self.render_to_vec(ctx, output, include_pointer);
+         let elements = elements.iter().rev();
+@@ -5611,6 +5616,7 @@
+             renderer,
+             target: RenderTarget::ScreenCapture,
+             xray: None,
++            overview: false,
+         };
+         mapped.render(
+             ctx,
+@@ -5777,6 +5783,7 @@
+             renderer,
+             target: RenderTarget::ScreenCapture,
+             xray: None,
++            overview: false,
+         };
+         let elements = self.render_to_vec(ctx, &output, include_pointer);
+         let elements = elements.iter().rev();
+@@ -6255,6 +6262,7 @@
+                         renderer,
+                         target,
+                         xray: None,
++                        overview: false,
+                     };
+                     let elements = self.render_to_vec(ctx, &output, false);
+                     let elements = elements.iter().rev();
+diff -ruN a/src/render_helpers/mod.rs b/src/render_helpers/mod.rs
+--- a/src/render_helpers/mod.rs	1970-01-01 05:30:01.000000000 +0530
++++ b/src/render_helpers/mod.rs	2026-12-28 20:18:00.775980493 +0530
+@@ -58,6 +58,8 @@
+     pub renderer: &'a mut R,
+     pub target: RenderTarget,
+     pub xray: Option<&'a Xray>,
++    /// True while rendering workspaces zoomed out in the overview.
++    pub overview: bool,
+ }
+ 
+ impl<'a, R> RenderCtx<'a, R> {
+@@ -68,6 +70,16 @@
+             renderer: self.renderer,
+             target: self.target,
+             xray: self.xray,
++            overview: self.overview,
++        }
++    }
++
++    /// Whether a surface with block-out-from should be replaced with a black rectangle.
++    pub fn should_block_out(&self, block_out_from: Option<BlockOutFrom>) -> bool {
++        match block_out_from {
++            None => false,
++            Some(BlockOutFrom::Screencast) => self.target == RenderTarget::Screencast,
++            Some(BlockOutFrom::ScreenCapture) => self.target != RenderTarget::Output || self.overview,
+         }
+     }
+ }
+@@ -78,6 +90,7 @@
+             renderer: self.renderer.as_gles_renderer(),
+             target: self.target,
+             xray: self.xray,
++            overview: self.overview,
+         }
+     }
+ }
+@@ -116,14 +129,6 @@
+ 
+ impl RenderTarget {
+     pub const COUNT: usize = 3;
+-
+-    pub fn should_block_out(self, block_out_from: Option<BlockOutFrom>) -> bool {
+-        match block_out_from {
+-            None => false,
+-            Some(BlockOutFrom::Screencast) => self == RenderTarget::Screencast,
+-            Some(BlockOutFrom::ScreenCapture) => self != RenderTarget::Output,
+-        }
+-    }
+ }
+ 
+ impl ToRenderElement for BakedBuffer<TextureBuffer<GlesTexture>> {
+diff -ruN a/src/render_helpers/snapshot.rs b/src/render_helpers/snapshot.rs
+--- a/src/render_helpers/snapshot.rs	1970-01-01 05:30:01.000000000 +0530
++++ b/src/render_helpers/snapshot.rs	2026-12-28 20:17:54.425506264 +0530
+@@ -56,7 +56,7 @@
+         ctx: RenderCtx<GlesRenderer>,
+         scale: Scale<f64>,
+     ) -> Option<&(GlesTexture, Rectangle<i32, Physical>)> {
+-        if ctx.target.should_block_out(self.block_out_from) {
++        if ctx.should_block_out(self.block_out_from) {
+             self.blocked_out_texture.get_or_init(|| {
+                 let _span = tracy_client::span!("RenderSnapshot::texture");
+ 
+diff -ruN a/src/screencasting/mod.rs b/src/screencasting/mod.rs
+--- a/src/screencasting/mod.rs	1970-01-01 05:30:01.000000000 +0530
++++ b/src/screencasting/mod.rs	2026-12-28 20:17:30.900669725 +0530
+@@ -597,6 +597,7 @@
+                     renderer,
+                     target: RenderTarget::Screencast,
+                     xray: None,
++                    overview: false,
+                 };
+                 self.render(ctx, output, false, &mut |elem| elements.push(elem.into()));
+ 
+diff -ruN a/src/ui/mru.rs b/src/ui/mru.rs
+--- a/src/ui/mru.rs	1970-01-01 05:30:01.000000000 +0530
++++ b/src/ui/mru.rs	2026-12-28 20:17:54.426022184 +0530
+@@ -466,7 +466,7 @@
+         // Hide title for blocked-out windows, but only after computing the title size. This way,
+         // the background and the border won't have to oscillate in size between normal and
+         // screencast renders, causing excessive damage.
+-        let should_block_out = ctx.target.should_block_out(mapped.rules().block_out_from);
++        let should_block_out = ctx.should_block_out(mapped.rules().block_out_from);
+         let title_texture = title_texture.filter(|_| !should_block_out);
+ 
+         if let Some((texture, size)) = title_texture {
+diff -ruN a/src/window/mapped.rs b/src/window/mapped.rs
+--- a/src/window/mapped.rs	1970-01-01 05:30:01.000000000 +0530
++++ b/src/window/mapped.rs	2026-12-28 20:17:54.426580624 +0530
+@@ -548,6 +548,7 @@
+                 renderer,
+                 target: RenderTarget::Screencast,
+                 xray: None,
++                overview: false,
+             },
+             location,
+             scale,
+@@ -651,7 +652,7 @@
+         alpha: f32,
+         push: &mut dyn FnMut(LayoutElementRenderElement<R>),
+     ) {
+-        if ctx.target.should_block_out(self.rules.block_out_from) {
++        if ctx.should_block_out(self.rules.block_out_from) {
+             let mut buffer = self.block_out_buffer.borrow_mut();
+             buffer.resize(self.window.geometry().size.to_f64());
+             let elem =
+@@ -682,7 +683,7 @@
+         xray_pos: XrayPos,
+         push: &mut dyn FnMut(LayoutElementRenderElement<R>),
+     ) {
+-        if ctx.target.should_block_out(self.rules.block_out_from) {
++        if ctx.should_block_out(self.rules.block_out_from) {
+             return;
+         }
+ 
+@@ -748,7 +749,7 @@
+         xray_pos: XrayPos,
+         push: &mut dyn FnMut(BackgroundEffectElement),
+     ) {
+-        let should_block_out = ctx.target.should_block_out(self.rules.block_out_from);
++        let should_block_out = ctx.should_block_out(self.rules.block_out_from);
+         background_effect::render_for_tile(
+             ctx,
+             None,

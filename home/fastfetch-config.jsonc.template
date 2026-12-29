@@ -1,0 +1,45 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "padding": { "top": 1, "left": 2 },
+    "color": {
+      "1": "{{ colors.primary.default.hex }}",
+      "2": "{{ colors.secondary.default.hex }}",
+      "3": "{{ colors.tertiary.default.hex }}",
+      "4": "{{ colors.primary.default.hex }}",
+      "5": "{{ colors.secondary.default.hex }}",
+      "6": "{{ colors.tertiary.default.hex }}"
+    }
+  },
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "{{ colors.primary.default.hex }}",
+      "title": "{{ colors.secondary.default.hex }}",
+      "output": "{{ colors.on_surface.default.hex }}",
+      "separator": "{{ colors.outline.default.hex }}"
+    },
+    "key": { "width": 12, "type": "both" }
+  },
+  "modules": [
+    "title",
+    "os",
+    "kernel",
+    "host",
+    "uptime",
+    { "type": "packages", "format": "{all}" },
+    "shell",
+    "terminal",
+    "wm",
+    "de",
+    "cpu",
+    "gpu",
+    "memory",
+    "swap",
+    "disk",
+    "display",
+    "battery",
+    { "type": "localip", "compact": true },
+    { "type": "colors", "symbol": "circle", "paddingLeft": 1 }
+  ]
+}

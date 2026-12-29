@@ -1,0 +1,14 @@
+id = "rashix/privacy"
+name = "Rashix Privacy"
+version = "1.0.0"
+plugin_api = 32
+author = "rashix"
+license = "MIT"
+dependencies = ["niri"]
+icon = "shield-lock"
+deprecated = false
+description = "Shows whether the focused app is hidden from screenshots and screen sharing. Click to toggle."
+
+[[widget]]
+id = "privacy"
+entry = "widget.luau"

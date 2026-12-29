@@ -1,0 +1,84 @@
+{
+  "settings": {
+    "hidden": {
+      "description": "Workspace names left out of the bar, comma separated (case-insensitive). Hidden workspaces stay hidden even while focused.",
+      "label": "Hidden workspaces"
+    },
+    "hide_empty": {
+      "description": "Draw nothing for a workspace with no windows. The focused workspace is always drawn unless it is in Hidden workspaces.",
+      "label": "Hide empty workspaces"
+    },
+    "show_labels": {
+      "description": "Draw workspace numbers inside the pills.",
+      "label": "Show labels"
+    },
+    "max_label_chars": {
+      "description": "Truncate non-numeric workspace labels to this many characters. 0 shows them whole.",
+      "label": "Maximum label characters"
+    },
+    "pill_height": {
+      "description": "Workspace pill thickness in logical pixels.",
+      "label": "Pill height"
+    },
+    "active_pill_size": {
+      "description": "Minimum length of the active workspace pill, as a multiple of pill height.",
+      "label": "Active pill size"
+    },
+    "inactive_pill_size": {
+      "description": "Minimum length of inactive workspace pills, as a multiple of pill height.",
+      "label": "Inactive pill size"
+    },
+    "gap": {
+      "description": "Space between workspace pills in logical pixels.",
+      "label": "Gap"
+    },
+    "font_size": {
+      "description": "Font size of workspace labels. 0 uses the bar default.",
+      "label": "Font size"
+    },
+    "focused_color": {
+      "description": "Palette role name or hex value for the focused workspace pill.",
+      "label": "Focused workspace color"
+    },
+    "occupied_color": {
+      "description": "Palette role name or hex value for occupied workspace pills.",
+      "label": "Occupied workspace color"
+    },
+    "empty_color": {
+      "description": "Palette role name (with optional alpha suffix) or hex value for empty workspace pills.",
+      "label": "Empty workspace color"
+    },
+    "urgent_color": {
+      "description": "Palette role name or hex value for urgent workspace pills.",
+      "label": "Urgent workspace color"
+    },
+    "focused_text_color": {
+      "description": "Palette role name or hex value for the focused pill label.",
+      "label": "Focused pill text color"
+    },
+    "occupied_text_color": {
+      "description": "Palette role name or hex value for occupied pill labels.",
+      "label": "Occupied pill text color"
+    },
+    "empty_text_color": {
+      "description": "Palette role name or hex value for empty pill labels.",
+      "label": "Empty pill text color"
+    },
+    "urgent_text_color": {
+      "description": "Palette role name or hex value for urgent pill labels.",
+      "label": "Urgent pill text color"
+    },
+    "change_color_on_hover": {
+      "description": "Use the theme's hover colors while the pointer is over a workspace pill.",
+      "label": "Change color on hover"
+    },
+    "hover_color": {
+      "description": "Palette role name or hex value for hovered workspace pills.",
+      "label": "Hover color"
+    },
+    "hover_text_color": {
+      "description": "Palette role name or hex value for a hovered pill label.",
+      "label": "Hover text color"
+    }
+  }
+}

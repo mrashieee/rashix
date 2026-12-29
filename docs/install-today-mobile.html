@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Install NixOS today — rashix</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --text:#e6e8ee; --muted:#9aa3b2; --accent:#8ab4ff; --border:#2a2f3a; --code:#1b1f27; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f7f8fa; --panel:#ffffff; --text:#12151b; --muted:#5b6472; --accent:#2557c7; --border:#d8dee8; --code:#eef1f6; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 16px 14px 64px; max-width: 760px; margin-inline: auto;
+  }
+  h1 { font-size: 1.55rem; line-height: 1.2; margin: .3rem 0 .4rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.2rem; margin: 1.8rem 0 .55rem; padding-bottom: .3rem; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
+  p, li { color: var(--text); }
+  p { margin: .6rem 0; }
+  ul, ol { padding-left: 1.35rem; margin: .45rem 0 .8rem; }
+  li { margin: .3rem 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; background: var(--code); padding: .08em .3em; border-radius: 4px; }
+  pre { margin: 0; padding: 12px; background: var(--code); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+  pre code { background: none; padding: 0; font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+  .codewrap { position: relative; margin: .65rem 0 .9rem; }
+  .copy { position: absolute; top: 8px; right: 8px; font: 12px/1 system-ui; color: var(--muted); background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+  .copy:active { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; margin: .8rem 0; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  strong { color: var(--text); }
+  a { color: var(--accent); }
+  .topnote { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+<div class="topnote">Offline single-file copy of <code>docs/install-today.md</code> · prepared 2026-12-28 · tap “copy” on any block.</div>
+<h1>Install day (NixOS on the Micron 477 G, Fedora stays on the Crucial)</h1>
+<h2>Status right now (2026-12-28)</h2>
+<table>
+<tr><th>Item</th><th>State</th></tr>
+<tr><td>Fedora drive (Crucial <code>CT500P3PSSD8</code>, 466 G)</td><td>intact — fallback OS + 241 G Steam library</td></tr>
+<tr><td>Micron 477 G (<code>nvme-Micron_2400_MTFDKBA512QFM_2320411D8D50</code>)</td><td><strong>prepared</strong>: <code>NIXOS-ESP</code> 2 G vfat, <code>NIXOS-SWAP</code> 16 G swap, <code>nixos-root</code> 458.9 G btrfs with <code>@</code>, <code>@home</code>, <code>@nix</code></td></tr>
+<tr><td>USB flash (7.8 G)</td><td>NixOS minimal 26.11 ISO written, <code>EFIBOOT</code> partition present</td></tr>
+<tr><td>Config repo</td><td>on Fedora at <code>~/Projects/rashix</code>; put on USB with <code>scripts/usb-add-repo.sh</code> (below)</td></tr>
+<tr><td>Secure Boot</td><td>off (no signing needed)</td></tr>
+<tr><td>Full closure</td><td>prebuilt and verified on Fedora (20.2 GiB, CachyOS kernel 7.4.0 + NVIDIA)</td></tr>
+</table>
+<p>Device names (<code>nvme0</code>/<code>nvme1</code>) swap between boots — always use the <code>by-id</code> path:</p>
+<div class="codewrap"><button class="copy" type="button">copy</button><pre><code>/dev/disk/by-id/nvme-Micron_2400_MTFDKBA512QFM_2320411D8D50</code></pre></div>
+<p>Fedora drive: <code>/dev/disk/by-id/nvme-CT500P3PSSD8_25044DBF9503</code> — do not touch.</p>
+<h2>0. Before rebooting (on Fedora)</h2>
+<p>Put the config on the USB&#x27;s existing <code>EFIBOOT</code> partition (no repartitioning):</p>
+<div class="codewrap"><button class="copy" type="button">copy</button><pre><code>sudo bash ~/Projects/rashix/scripts/usb-add-repo.sh</code></pre></div>
+<p>It creates <code>/rashix.tar.gz</code> on the USB. Then reboot and pick the USB from the firmware boot menu (ASUS TUF: <code>Esc</code> / <code>F8</code> → UEFI: Generic Flash Disk).</p>
+<h2>1. Live ISO: connect network</h2>
+<p>NixOS minimal ISO boots to a root shell. Connect Wi-Fi/Ethernet:</p>
+<div class="codewrap"><button class="copy" type="button">copy</button><pre><code>nmtui          # or: iwctl
+ping -c1 nixos.org</code></pre></div>
+<p>(Needed to download the closure — caches used: nixos, niri, noctalia, nyx.)</p>
+<h2>2. Mount the already-prepared Micron (no formatting needed)</h2>
+<div class="codewrap"><button class="copy" type="button">copy</button><pre><code>DISK=/dev/disk/by-id/nvme-Micron_2400_MTFDKBA512QFM_2320411D8D50
+mount -o subvol=@,compress=zstd,noatime &quot;${DISK}-part3&quot; /mnt
+mkdir -p /mnt/home /mnt/nix /mnt/boot
+mount -o subvol=@home,compress=zstd,noatime &quot;${DISK}-part3&quot; /mnt/home
+mount -o subvol=@nix,compress=zstd,noatime  &quot;${DISK}-part3&quot; /mnt/nix
+mount &quot;${DISK}-part1&quot; /mnt/boot
+swapon &quot;${DISK}-part2&quot;</code></pre></div>
+<p>Check: <code>lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS</code> should show <code>NIXOS-ESP</code> on <code>/mnt/boot</code>, <code>nixos-root</code> subvols on <code>/mnt</code> <code>/mnt/home</code> <code>/mnt/nix</code>, <code>NIXOS-SWAP</code> as swap.</p>
+<h2>3. Get the config + real hardware.nix</h2>
+<div class="codewrap"><button class="copy" type="button">copy</button><pre><code>mkdir -p /mnt/usb
+mount /dev/disk/by-label/EFIBOOT /mnt/usb
+tar xzf /mnt/usb/rashix.tar.gz -C /tmp
+cd /tmp/rashix
+nixos-generate-config --root /mnt --show-hardware-config --no-filesystems &gt; hosts/rashix/hardware.nix</code></pre></div>
+<p>(<code>--no-filesystems</code> keeps our label-based <code>fileSystems</code> in <code>hosts/rashix/default.nix</code>.) Quick check: <code>head -20 hosts/rashix/hardware.nix</code> should mention nvme/btrfs.</p>
+<h2>4. Install</h2>
+<div class="codewrap"><button class="copy" type="button">copy</button><pre><code>nixos-install --flake /tmp/rashix#rashix</code></pre></div>
+<ul>
+<li>Installs GRUB (EFI) on the Micron 2 G ESP as <code>NIXOS-ESP</code>, adds UEFI entry; Fedora&#x27;s ESP untouched.</li>
+<li>At the end it asks for a <strong>root</strong> password. Then set the user password:</li>
+</ul>
+<div class="codewrap"><button class="copy" type="button">copy</button><pre><code>nixos-enter --root /mnt -c &#x27;passwd rashocean&#x27;</code></pre></div>
+<h2>5. Copy home from Fedora before first reboot (fastest; still in live ISO)</h2>
+<div class="codewrap"><button class="copy" type="button">copy</button><pre><code>mkdir -p /mnt/fedora-home
+mount -o subvol=home,ro,compress=zstd \
+  /dev/disk/by-uuid/1f45b495-e316-4970-b4a7-bf37e8fd7f80 /mnt/fedora-home
+
+# rsync may not be on the live ISO:
+nix-shell -p rsync --run &#x27;
+rsync -aHAX --info=progress2 \
+  --exclude=&quot;.local/share/Steam&quot; \
+  --exclude=&quot;.cache&quot; \
+  --exclude=&quot;.local/share/flatpak&quot; \
+  --exclude=&quot;.local/share/Trash&quot; \
+  --exclude=&quot;Android&quot; \
+  --exclude=&quot;Downloads&quot; \
+  /mnt/fedora-home/rashocean/ /mnt/home/rashocean/
+&#x27;</code></pre></div>
+<p>Copies ~160 G (Work, Documents, Games, <code>.config</code>, <code>.local/share</code> minus Steam/flatpak, etc.). Steam&#x27;s 241 G stays on the Crucial drive.</p>
+<h2>6. First boot</h2>
+<ol>
+<li><strong>GRUB menu</strong> → pick <code>NixOS</code> (Fedora is listed too via os-prober; <code>e</code> edits entries).</li>
+<li>Log in at <strong>Noctalia Greeter</strong> as <code>rashocean</code> with the password from step 4 → session <code>Niri</code>.</li>
+<li>Smoke checks: ``<code>bash nvidia-smi niri msg outputs ping -c1 nixos.org </code>`` Check audio, Bluetooth, Wi-Fi, touchpad, brightness keys.</li>
+<li>Mount Fedora home and hook Steam&#x27;s old library: ``<code>bash sudo mkdir -p /mnt/fedora-home sudo mount -o subvol=home /dev/disk/by-uuid/1f45b495-e316-4970-b4a7-bf37e8fd7f80 /mnt/fedora-home </code>`<code> Steam → Settings → Storage → Add Drive → </code>/mnt/fedora-home/rashocean/.local/share/Steam/steamapps<code>. (Make the mount permanent later with </code>fileSystems.&quot;/mnt/fedora-home&quot;` in the config.)</li>
+</ol>
+<h2>7. Post-install jobs</h2>
+<div class="codewrap"><button class="copy" type="button">copy</button><pre><code>chmod +x ~/Projects/rashix/scripts/*.sh
+~/Projects/rashix/scripts/install-flatpaks.sh
+systemctl --user list-timers --all      # news-desk, career-refresh, project-research
+systemctl --user status superwhisper     # dictation daemon</code></pre></div>
+<ul>
+<li>Superwhisper binary/configs come with the home copy; runs through nix-ld; self-update timer is deliberately not migrated.</li>
+<li>OpenCode is the nixpkgs <code>opencode</code> package (2.5.0), not the AppImage.</li>
+<li>Monthly: run <code>~/Projects/rashix/scripts/monthly-update.sh</code> (flake update + switch + flatpak update).</li>
+</ul>
+<h2>8. If something goes wrong</h2>
+<ul>
+<li><strong>Fedora is intact</strong> on the Crucial drive: pick it in GRUB or firmware boot menu.</li>
+<li>GRUB → &quot;NixOS generations&quot; for an older generation; or <code>sudo nixos-rebuild switch --rollback</code>.</li>
+<li>If <code>nixos-install</code> errors, copy the error text (or photo) — config is still on Fedora at <code>~/Projects/rashix</code> and on the USB as <code>/rashix.tar.gz</code>.</li>
+<li>No data was removed from Fedora; after a stable week decide what to delete.</li>
+</ul>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){
+  b.addEventListener('click', function(){
+    var pre=b.parentElement.querySelector('pre');
+    var t=pre.innerText;
+    function done(){ b.textContent='copied'; setTimeout(function(){ b.textContent='copy'; },1200); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var r=document.createRange(); r.selectNodeContents(pre);
+      var s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      try{ document.execCommand('copy'); done(); }catch(e){ b.textContent='select & copy'; }
+    }
+  });
+});
+</script>
+</body>
+</html>
