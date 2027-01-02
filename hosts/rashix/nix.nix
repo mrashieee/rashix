@@ -19,11 +19,10 @@
     ];
   };
 
-  # Monthly is the update cadence: lockfile moves only when we run scripts/monthly-update.sh.
-  # GC keeps the last 30 days of generations for instant rollback.
+  # Weekly GC: keeps the last 14 days of generations for instant rollback.
   nix.gc = {
     automatic = true;
-    dates = "monthly";
-    options = "--delete-older-than 30d";
+    dates = "weekly";
+    options = "--delete-older-than 14d";
   };
 }
