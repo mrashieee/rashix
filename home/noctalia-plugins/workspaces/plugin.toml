@@ -1,0 +1,168 @@
+id = "rashix/workspaces"
+name = "Rashix Workspaces"
+version = "1.0.0"
+plugin_api = 32
+author = "rashix"
+license = "MIT"
+dependencies = ["niri"]
+icon = "layout-grid"
+deprecated = false
+description = "Workspace pills for niri that can leave named workspaces out of the bar."
+
+[[widget]]
+id = "workspaces"
+entry = "widget.luau"
+
+    [[widget.setting]]
+    key             = "hidden"
+    type            = "string"
+    label_key       = "settings.hidden.label"
+    description_key = "settings.hidden.description"
+    default         = "chat, obs"
+
+    [[widget.setting]]
+    key             = "hide_empty"
+    type            = "bool"
+    label_key       = "settings.hide_empty.label"
+    description_key = "settings.hide_empty.description"
+    default         = false
+
+    [[widget.setting]]
+    key             = "show_labels"
+    type            = "bool"
+    label_key       = "settings.show_labels.label"
+    description_key = "settings.show_labels.description"
+    default         = true
+
+    [[widget.setting]]
+    key             = "max_label_chars"
+    type            = "int"
+    label_key       = "settings.max_label_chars.label"
+    description_key = "settings.max_label_chars.description"
+    default         = 1
+    min             = 0
+    max             = 64
+
+    [[widget.setting]]
+    key             = "pill_height"
+    type            = "int"
+    label_key       = "settings.pill_height.label"
+    description_key = "settings.pill_height.description"
+    default         = 16
+    min             = 8
+    max             = 32
+
+    [[widget.setting]]
+    key             = "active_pill_size"
+    type            = "double"
+    label_key       = "settings.active_pill_size.label"
+    description_key = "settings.active_pill_size.description"
+    default         = 2.2
+    min             = 0.25
+    max             = 8.0
+    step            = 0.05
+
+    [[widget.setting]]
+    key             = "inactive_pill_size"
+    type            = "double"
+    label_key       = "settings.inactive_pill_size.label"
+    description_key = "settings.inactive_pill_size.description"
+    default         = 1.0
+    min             = 0.25
+    max             = 8.0
+    step            = 0.05
+
+    [[widget.setting]]
+    key             = "gap"
+    type            = "int"
+    label_key       = "settings.gap.label"
+    description_key = "settings.gap.description"
+    default         = 4
+    min             = 0
+    max             = 32
+
+    [[widget.setting]]
+    key             = "font_size"
+    type            = "int"
+    label_key       = "settings.font_size.label"
+    description_key = "settings.font_size.description"
+    default         = 11
+    min             = 0
+    max             = 32
+
+    [[widget.setting]]
+    key             = "focused_color"
+    type            = "string"
+    label_key       = "settings.focused_color.label"
+    description_key = "settings.focused_color.description"
+    default         = "primary"
+
+    [[widget.setting]]
+    key             = "occupied_color"
+    type            = "string"
+    label_key       = "settings.occupied_color.label"
+    description_key = "settings.occupied_color.description"
+    default         = "secondary"
+
+    [[widget.setting]]
+    key             = "empty_color"
+    type            = "string"
+    label_key       = "settings.empty_color.label"
+    description_key = "settings.empty_color.description"
+    default         = "secondary/0.55"
+
+    [[widget.setting]]
+    key             = "urgent_color"
+    type            = "string"
+    label_key       = "settings.urgent_color.label"
+    description_key = "settings.urgent_color.description"
+    default         = "error"
+
+    [[widget.setting]]
+    key             = "focused_text_color"
+    type            = "string"
+    label_key       = "settings.focused_text_color.label"
+    description_key = "settings.focused_text_color.description"
+    default         = "on_primary"
+
+    [[widget.setting]]
+    key             = "occupied_text_color"
+    type            = "string"
+    label_key       = "settings.occupied_text_color.label"
+    description_key = "settings.occupied_text_color.description"
+    default         = "on_secondary"
+
+    [[widget.setting]]
+    key             = "empty_text_color"
+    type            = "string"
+    label_key       = "settings.empty_text_color.label"
+    description_key = "settings.empty_text_color.description"
+    default         = "on_secondary"
+
+    [[widget.setting]]
+    key             = "urgent_text_color"
+    type            = "string"
+    label_key       = "settings.urgent_text_color.label"
+    description_key = "settings.urgent_text_color.description"
+    default         = "on_error"
+
+    [[widget.setting]]
+    key             = "change_color_on_hover"
+    type            = "bool"
+    label_key       = "settings.change_color_on_hover.label"
+    description_key = "settings.change_color_on_hover.description"
+    default         = true
+
+    [[widget.setting]]
+    key             = "hover_color"
+    type            = "string"
+    label_key       = "settings.hover_color.label"
+    description_key = "settings.hover_color.description"
+    default         = "hover"
+
+    [[widget.setting]]
+    key             = "hover_text_color"
+    type            = "string"
+    label_key       = "settings.hover_text_color.label"
+    description_key = "settings.hover_text_color.description"
+    default         = "on_hover"

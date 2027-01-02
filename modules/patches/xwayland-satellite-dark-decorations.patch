@@ -1,0 +1,60 @@
+--- a/src/server/decoration.rs
++++ b/src/server/decoration.rs
+@@ -173,7 +173,7 @@
+ 
+         // Draw the bar and its components
+         let mut bar = Pixmap::new(drawn_width as u32, drawn_height as u32).unwrap();
+-        bar.fill(Color::WHITE);
++        bar.fill(Color::from_rgba8(0x17, 0x17, 0x16, 0xff));
+ 
+         if let Some(title) = title {
+             bar.draw_pixmap(
+@@ -256,7 +256,7 @@
+ 
+         // Clear last title with white
+         let mut paint = Paint::default();
+-        paint.set_color(Color::WHITE);
++        paint.set_color(Color::from_rgba8(0x17, 0x17, 0x16, 0xff));
+         self.pixmap
+             .fill_rect(last_title_rect, &paint, Transform::identity(), None);
+ 
+@@ -350,9 +350,9 @@
+ fn x_pixmap(bar_height: u32, scale: f32, hovered: bool) -> Pixmap {
+     let mut x = Pixmap::new(bar_height, bar_height).unwrap();
+     if hovered {
+-        x.fill(Color::from_rgba(1.0, 0.0, 0.0, 0.8).unwrap());
++        x.fill(Color::from_rgba8(0xe0, 0x6c, 0x62, 0xff));
+     } else {
+-        x.fill(Color::WHITE);
++        x.fill(Color::from_rgba8(0x17, 0x17, 0x16, 0xff));
+     }
+     let size = x.width() as f32;
+     let margin = 8.4 * scale;
+@@ -363,14 +363,16 @@
+     line.move_to(size - margin, margin);
+     line.line_to(margin, size - margin);
+     let line = line.finish().unwrap();
++    let mut stroke_paint = Paint::default();
++    stroke_paint.set_color(Color::from_rgba8(0xec, 0xeb, 0xe8, 0xff));
+     x.stroke_path(
+         &line,
+-        &Default::default(),
++        &stroke_paint,
+         &Stroke {
+             width: scale + 0.5,
+             ..Default::default()
+         },
+-        Default::default(),
++        Transform::identity(),
+         None,
+     );
+ 
+@@ -400,7 +402,7 @@
+                     ((bounds.min.x as u32 + x) + (bounds.min.y as u32 + y) * width) as usize;
+ 
+                 data[pixel_idx] =
+-                    ColorU8::from_rgba(0, 0, 0, (coverage * 255.0) as u8).premultiply();
++                    ColorU8::from_rgba(0xec, 0xeb, 0xe8, (coverage * 255.0) as u8).premultiply();
+             });
+         }
+     }

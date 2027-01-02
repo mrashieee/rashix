@@ -1,0 +1,21 @@
+@import 'colors.css';
+
+@import url("noctalia.css");
+
+/* Square window decorations; Niri clips windows to square geometry.
+   libadwaita uses --window-radius for its CSD corners. */
+:root
+{
+    --window-radius: 0px;
+}
+
+window,
+window.csd,
+window.solid-csd,
+window.csd:backdrop,
+window.solid-csd:backdrop,
+decoration
+{
+    border-radius: 0;
+    box-shadow: none;
+}

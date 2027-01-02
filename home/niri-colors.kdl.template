@@ -1,0 +1,20 @@
+layout {
+    border {
+        active-gradient from="{{colors.primary.default.hex}}" to="{{colors.secondary.default.hex}}" angle=135 relative-to="window"
+        inactive-color "{{colors.surface_container_high.default.hex}}"
+        urgent-color "{{colors.error.default.hex}}"
+    }
+    focus-ring {
+        active-gradient from="{{colors.primary.default.hex}}" to="{{colors.secondary.default.hex}}" angle=135 relative-to="window"
+        inactive-color "{{colors.surface_container_high.default.hex}}"
+        urgent-color "{{colors.error.default.hex}}"
+    }
+    tab-indicator {
+        active-color "{{colors.primary.default.hex}}"
+        inactive-color "{{colors.primary_container.default.hex}}"
+        urgent-color "{{colors.error.default.hex}}"
+    }
+    insert-hint {
+        color "{{colors.primary.default.hex}}80"
+    }
+}

@@ -1,0 +1,18 @@
+# Nix build result symlink (points into /nix/store, useless on GitHub)
+result
+result-*
+# Python tool cache
+.ruff_cache/
+__pycache__/
+*.pyc
+# Local secrets / keys — never commit
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.kdbx
+id_rsa*
+id_ed25519*
+*.secret
+sbctl-keys-backup/

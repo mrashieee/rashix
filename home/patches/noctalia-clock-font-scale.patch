@@ -1,0 +1,17 @@
+--- a/src/shell/bar/widgets/clock_widget.cpp
++++ b/src/shell/bar/widgets/clock_widget.cpp
+@@ -12,10 +12,10 @@
+ #include <cmath>
+ 
+ namespace {
+-  constexpr float kStackedPrimaryScale = 0.72F;
+-  constexpr float kStackedSecondaryScale = 0.62F;
+-  constexpr float kStackedPrimaryScaleNoCapsule = 0.80F;
+-  constexpr float kStackedSecondaryScaleNoCapsule = 0.72F;
++  constexpr float kStackedPrimaryScale = 0.82F;
++  constexpr float kStackedSecondaryScale = 0.58F;
++  constexpr float kStackedPrimaryScaleNoCapsule = 0.90F;
++  constexpr float kStackedSecondaryScaleNoCapsule = 0.62F;
+ 
+   std::pair<std::string_view, std::string_view> splitFirstLine(std::string_view text) {
+     const std::size_t newline = text.find('\n');
